@@ -1,4 +1,5 @@
 import { Outlet, Link, createRootRoute, HeadContent, Scripts } from "@tanstack/react-router";
+import { Toaster } from "sonner";
 
 import appCss from "../styles.css?url";
 
@@ -28,11 +29,15 @@ export const Route = createRootRoute({
   head: () => ({
     meta: [
       { charSet: "utf-8" },
-      { name: "viewport", content: "width=device-width, initial-scale=1" },
+      { name: "viewport", content: "width=device-width, initial-scale=1, viewport-fit=cover" },
       { title: "Visit Byimana — School E-Gate" },
       { name: "description", content: "Digital visitor logbook for school security guards. Mobile-first, offline-capable e-gate management for Ecole Des Sciences Byimana." },
       { name: "author", content: "Visit Byimana" },
-      { name: "theme-color", content: "#003B73" },
+      { name: "theme-color", content: "#1A6B4A" },
+      { name: "apple-mobile-web-app-capable", content: "yes" },
+      { name: "apple-mobile-web-app-status-bar-style", content: "default" },
+      { name: "apple-mobile-web-app-title", content: "ByimanaGate" },
+      { name: "mobile-web-app-capable", content: "yes" },
       { property: "og:title", content: "Visit Byimana — School E-Gate" },
       { property: "og:description", content: "Digital visitor logbook for school security guards." },
       { property: "og:type", content: "website" },
@@ -44,6 +49,9 @@ export const Route = createRootRoute({
         rel: "stylesheet",
         href: appCss,
       },
+      { rel: "manifest", href: "/manifest.json" },
+      { rel: "icon", type: "image/png", sizes: "192x192", href: "/icon-192.png" },
+      { rel: "apple-touch-icon", href: "/icon-192.png" },
     ],
   }),
   shellComponent: RootShell,
@@ -66,5 +74,10 @@ function RootShell({ children }: { children: React.ReactNode }) {
 }
 
 function RootComponent() {
-  return <Outlet />;
+  return (
+    <>
+      <Outlet />
+      <Toaster position="bottom-center" />
+    </>
+  );
 }
