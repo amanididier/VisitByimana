@@ -1,21 +1,28 @@
 import { useEffect, useState, useCallback } from "react";
 
-export type VisitorPurpose = "Parent Pickup" | "Meeting" | "Delivery" | "Maintenance" | "Official" | "Other";
+export type VisitorType = "Student" | "Staff" | "Other";
+export type VisitorPurpose =
+  | "Parent visit"
+  | "Delivery"
+  | "Official business"
+  | "Maintenance"
+  | "Other";
 
 export interface VisitorRecord {
   id: string;
-  name: string;
-  nationalId: string;
+  fullName: string;
+  idNumber: string;
   phone: string;
+  visitingType: VisitorType;
+  personName: string;
+  classRole: string;
   purpose: VisitorPurpose;
-  personToVisit: string;
+  enteredAt: string; // ISO
+  leftAt: string | null;
   status: "inside" | "left";
-  checkInAt: number;
-  checkOutAt: number | null;
-  synced: boolean;
 }
 
-const STORAGE_KEY = "visit-byimana:records:v1";
+const STORAGE_KEY = "visit-byimana:records:v2";
 const EVENT = "visit-byimana:update";
 
 function read(): VisitorRecord[] {
@@ -50,62 +57,54 @@ export function useVisitorRecords() {
     };
   }, []);
 
-  const addVisitor = useCallback((data: Omit<VisitorRecord, "id" | "status" | "checkInAt" | "checkOutAt" | "synced">) => {
-    const next: VisitorRecord = {
-      ...data,
-      id: crypto.randomUUID(),
-      status: "inside",
-      checkInAt: Date.now(),
-      checkOutAt: null,
-      synced: false,
-    };
-    write([next, ...read()]);
-    return next;
-  }, []);
+  const addVisitor = useCallback(
+    (data: Omit<VisitorRecord, "id" | "status" | "enteredAt" | "leftAt">) => {
+      const next: VisitorRecord = {
+        ...data,
+        id: crypto.randomUUID(),
+        status: "inside",
+        enteredAt: new Date().toISOString(),
+        leftAt: null,
+      };
+      write([next, ...read()]);
+      return next;
+    },
+    []
+  );
 
-  const checkOut = useCallback((id: string) => {
+  const markLeft = useCallback((id: string) => {
     const updated = read().map((r) =>
-      r.id === id ? { ...r, status: "left" as const, checkOutAt: Date.now(), synced: false } : r
+      r.id === id
+        ? { ...r, status: "left" as const, leftAt: new Date().toISOString() }
+        : r
     );
     write(updated);
   }, []);
 
-  const markSynced = useCallback(() => {
-    const updated = read().map((r) => ({ ...r, synced: true }));
-    write(updated);
-  }, []);
-
-  const clearAll = useCallback(() => write([]), []);
-
-  return { records, hydrated, addVisitor, checkOut, markSynced, clearAll };
+  return { records, hydrated, addVisitor, markLeft };
 }
 
-export function useOnlineStatus() {
-  const [online, setOnline] = useState(true);
-  useEffect(() => {
-    setOnline(navigator.onLine);
-    const on = () => setOnline(true);
-    const off = () => setOnline(false);
-    window.addEventListener("online", on);
-    window.addEventListener("offline", off);
-    return () => {
-      window.removeEventListener("online", on);
-      window.removeEventListener("offline", off);
-    };
-  }, []);
-  return online;
+export function formatTime(iso: string) {
+  return new Date(iso).toLocaleTimeString([], {
+    hour: "numeric",
+    minute: "2-digit",
+  });
 }
 
-export function formatTime(ts: number) {
-  return new Date(ts).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
+export function formatHeaderDate(d: Date = new Date()) {
+  return d.toLocaleDateString(undefined, {
+    weekday: "short",
+    day: "numeric",
+    month: "short",
+  });
 }
 
-export function formatDate(ts: number) {
-  return new Date(ts).toLocaleDateString([], { day: "2-digit", month: "short", year: "numeric" });
-}
-
-export function isToday(ts: number) {
-  const d = new Date(ts);
+export function isToday(iso: string) {
+  const d = new Date(iso);
   const n = new Date();
-  return d.getFullYear() === n.getFullYear() && d.getMonth() === n.getMonth() && d.getDate() === n.getDate();
+  return (
+    d.getFullYear() === n.getFullYear() &&
+    d.getMonth() === n.getMonth() &&
+    d.getDate() === n.getDate()
+  );
 }
