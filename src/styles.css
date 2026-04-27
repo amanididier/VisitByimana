@@ -1,8 +1,15 @@
+@import url('https://fonts.googleapis.com/css2?family=Public+Sans:wght@500;600;700;800&family=JetBrains+Mono:wght@500;600;700&display=swap');
 @import "tailwindcss" source(none);
 @source "../src";
 @import "tw-animate-css";
 
 @custom-variant dark (&:is(.dark *));
+
+@theme inline {
+  --font-display: "Public Sans", system-ui, sans-serif;
+  --font-sans: "Public Sans", system-ui, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, monospace;
+}
 
 /*
  * Design system definition.
@@ -46,6 +53,12 @@
   --color-input: var(--input);
   --color-ring: var(--ring);
   --color-ring-offset-background: var(--background);
+  --color-success: var(--success);
+  --color-success-foreground: var(--success-foreground);
+  --color-warning: var(--warning);
+  --color-border-strong: var(--border-strong);
+  --color-surface-alt: var(--surface-alt);
+  --color-primary-hover: var(--primary-hover);
   --color-chart-1: var(--chart-1);
   --color-chart-2: var(--chart-2);
   --color-chart-3: var(--chart-3);
@@ -63,25 +76,32 @@
 
 :root {
   --radius: 0.625rem;
-  --background: oklch(1 0 0);
-  --foreground: oklch(0.129 0.042 264.695);
-  --card: oklch(1 0 0);
-  --card-foreground: oklch(0.129 0.042 264.695);
+  /* Visit Byimana — rugged field tool palette */
+  --background: oklch(0.972 0.005 240);          /* #F4F7F9 cool off-white */
+  --foreground: oklch(0.18 0.04 264);            /* #0F172A */
+  --card: oklch(1 0 0);                          /* #FFFFFF */
+  --card-foreground: oklch(0.18 0.04 264);
   --popover: oklch(1 0 0);
-  --popover-foreground: oklch(0.129 0.042 264.695);
-  --primary: oklch(0.208 0.042 265.755);
-  --primary-foreground: oklch(0.984 0.003 247.858);
-  --secondary: oklch(0.968 0.007 247.896);
-  --secondary-foreground: oklch(0.208 0.042 265.755);
-  --muted: oklch(0.968 0.007 247.896);
-  --muted-foreground: oklch(0.554 0.046 257.417);
-  --accent: oklch(0.968 0.007 247.896);
-  --accent-foreground: oklch(0.208 0.042 265.755);
-  --destructive: oklch(0.577 0.245 27.325);
-  --destructive-foreground: oklch(0.984 0.003 247.858);
-  --border: oklch(0.929 0.013 255.508);
-  --input: oklch(0.929 0.013 255.508);
-  --ring: oklch(0.704 0.04 256.788);
+  --popover-foreground: oklch(0.18 0.04 264);
+  --primary: oklch(0.32 0.13 254);               /* #003B73 deep institutional blue */
+  --primary-foreground: oklch(1 0 0);
+  --primary-hover: oklch(0.26 0.13 254);         /* #002A52 */
+  --secondary: oklch(0.95 0.02 240);             /* #E6F0FA pale blue */
+  --secondary-foreground: oklch(0.32 0.13 254);
+  --muted: oklch(0.93 0.012 240);
+  --muted-foreground: oklch(0.45 0.025 256);     /* #475569 */
+  --accent: oklch(0.82 0.17 80);                 /* #FFB300 high-vis amber */
+  --accent-foreground: oklch(0.18 0.04 264);
+  --destructive: oklch(0.58 0.22 27);            /* #DC2626 */
+  --destructive-foreground: oklch(1 0 0);
+  --success: oklch(0.62 0.14 160);               /* #059669 */
+  --success-foreground: oklch(1 0 0);
+  --warning: oklch(0.68 0.16 60);                /* #D97706 */
+  --border: oklch(0.68 0.025 256);               /* #94A3B8 thicker visible border */
+  --border-strong: oklch(0.18 0.04 264);         /* near-black for tactile shadow */
+  --surface-alt: oklch(0.88 0.02 256);           /* #E2E8F0 */
+  --input: oklch(0.68 0.025 256);
+  --ring: oklch(0.32 0.13 254);
   --chart-1: oklch(0.646 0.222 41.116);
   --chart-2: oklch(0.6 0.118 184.704);
   --chart-3: oklch(0.398 0.07 227.392);
@@ -140,5 +160,62 @@
   body {
     background-color: var(--color-background);
     color: var(--color-foreground);
+    font-family: var(--font-sans);
+    font-weight: 500;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  html, body, #root {
+    min-height: 100%;
+  }
+}
+
+@layer components {
+  /* Tactile "clack" button — translates down on press, removes shadow */
+  .btn-tactile {
+    @apply inline-flex items-center justify-center gap-2 font-bold text-base h-14 px-6 border-2 select-none;
+    background-color: var(--color-primary);
+    color: var(--color-primary-foreground);
+    border-color: var(--color-border-strong);
+    box-shadow: 0 4px 0 0 var(--color-border-strong);
+    transition: transform 75ms cubic-bezier(0.2, 0, 0, 1), box-shadow 75ms cubic-bezier(0.2, 0, 0, 1), background-color 75ms;
+  }
+  .btn-tactile:hover { background-color: var(--color-primary-hover); }
+  .btn-tactile:active {
+    transform: translateY(4px);
+    box-shadow: 0 0 0 0 var(--color-border-strong);
+  }
+  .btn-tactile-danger {
+    background-color: var(--color-destructive);
+    color: var(--color-destructive-foreground);
+  }
+  .btn-tactile-danger:hover { background-color: oklch(0.5 0.22 27); }
+  .btn-tactile-success {
+    background-color: var(--color-success);
+    color: var(--color-success-foreground);
+  }
+  .btn-tactile-ghost {
+    background-color: var(--color-card);
+    color: var(--color-foreground);
+  }
+  .btn-tactile-ghost:hover { background-color: var(--color-surface-alt); }
+
+  .field-input {
+    @apply w-full h-14 px-4 text-lg font-semibold bg-white border-2 outline-none;
+    border-color: var(--color-border);
+    color: var(--color-foreground);
+    border-radius: 4px;
+  }
+  .field-input:focus {
+    border-color: var(--color-primary);
+    border-width: 3px;
+    padding: calc(0.875rem - 1px) calc(1rem - 1px);
+  }
+  .field-input.mono { font-family: var(--font-mono); letter-spacing: 0; }
+
+  .field-label {
+    @apply block text-sm font-bold uppercase tracking-wide mb-2;
+    color: var(--color-foreground);
+    letter-spacing: 0.04em;
   }
 }
