@@ -1,4 +1,4 @@
-@import url('https://fonts.googleapis.com/css2?family=Public+Sans:wght@500;600;700;800&family=JetBrains+Mono:wght@500;600;700&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap');
 @import "tailwindcss" source(none);
 @source "../src";
 @import "tw-animate-css";
@@ -6,9 +6,9 @@
 @custom-variant dark (&:is(.dark *));
 
 @theme inline {
-  --font-display: "Public Sans", system-ui, sans-serif;
-  --font-sans: "Public Sans", system-ui, sans-serif;
-  --font-mono: "JetBrains Mono", ui-monospace, monospace;
+  --font-display: "Inter", system-ui, sans-serif;
+  --font-sans: "Inter", system-ui, sans-serif;
+  --font-mono: "Inter", ui-monospace, monospace;
 }
 
 /*
@@ -75,33 +75,33 @@
 }
 
 :root {
-  --radius: 0.625rem;
-  /* Visit Byimana — rugged field tool palette */
-  --background: oklch(0.972 0.005 240);          /* #F4F7F9 cool off-white */
-  --foreground: oklch(0.18 0.04 264);            /* #0F172A */
+  --radius: 0.75rem;
+  /* Visit Byimana — calm green palette (exact spec hex values) */
+  --background: oklch(0.984 0.005 160);          /* #F8FAF9 page bg */
+  --foreground: oklch(0.255 0.04 155);           /* #1A3A2A body text */
   --card: oklch(1 0 0);                          /* #FFFFFF */
-  --card-foreground: oklch(0.18 0.04 264);
+  --card-foreground: oklch(0.255 0.04 155);
   --popover: oklch(1 0 0);
-  --popover-foreground: oklch(0.18 0.04 264);
-  --primary: oklch(0.32 0.13 254);               /* #003B73 deep institutional blue */
+  --popover-foreground: oklch(0.255 0.04 155);
+  --primary: oklch(0.45 0.09 156);               /* #1A6B4A header/brand green */
   --primary-foreground: oklch(1 0 0);
-  --primary-hover: oklch(0.26 0.13 254);         /* #002A52 */
-  --secondary: oklch(0.95 0.02 240);             /* #E6F0FA pale blue */
-  --secondary-foreground: oklch(0.32 0.13 254);
-  --muted: oklch(0.93 0.012 240);
-  --muted-foreground: oklch(0.45 0.025 256);     /* #475569 */
-  --accent: oklch(0.82 0.17 80);                 /* #FFB300 high-vis amber */
-  --accent-foreground: oklch(0.18 0.04 264);
-  --destructive: oklch(0.58 0.22 27);            /* #DC2626 */
+  --primary-hover: oklch(0.40 0.09 156);
+  --secondary: oklch(0.96 0.02 156);             /* #F3F8F5 input bg */
+  --secondary-foreground: oklch(0.255 0.04 155);
+  --muted: oklch(0.96 0.02 156);
+  --muted-foreground: oklch(0.55 0.012 256);     /* #6B7280 */
+  --accent: oklch(0.92 0.06 160);                /* #D1FAE5 inside badge bg */
+  --accent-foreground: oklch(0.36 0.10 158);     /* #065F46 inside badge text */
+  --destructive: oklch(0.50 0.18 25);            /* #B91C1C */
   --destructive-foreground: oklch(1 0 0);
-  --success: oklch(0.62 0.14 160);               /* #059669 */
+  --success: oklch(0.45 0.09 156);
   --success-foreground: oklch(1 0 0);
-  --warning: oklch(0.68 0.16 60);                /* #D97706 */
-  --border: oklch(0.68 0.025 256);               /* #94A3B8 thicker visible border */
-  --border-strong: oklch(0.18 0.04 264);         /* near-black for tactile shadow */
-  --surface-alt: oklch(0.88 0.02 256);           /* #E2E8F0 */
-  --input: oklch(0.68 0.025 256);
-  --ring: oklch(0.32 0.13 254);
+  --warning: oklch(0.68 0.16 60);
+  --border: oklch(0.92 0.02 156);                /* #E5EDE9 card border */
+  --border-strong: oklch(0.90 0.04 156);         /* #D1E8DC input border */
+  --surface-alt: oklch(0.96 0.02 156);           /* #F3F8F5 */
+  --input: oklch(0.90 0.04 156);
+  --ring: oklch(0.45 0.09 156);
   --chart-1: oklch(0.646 0.222 41.116);
   --chart-2: oklch(0.6 0.118 184.704);
   --chart-3: oklch(0.398 0.07 227.392);
@@ -161,7 +161,7 @@
     background-color: var(--color-background);
     color: var(--color-foreground);
     font-family: var(--font-sans);
-    font-weight: 500;
+    font-weight: 400;
     -webkit-font-smoothing: antialiased;
   }
 
@@ -171,51 +171,83 @@
 }
 
 @layer components {
-  /* Tactile "clack" button — translates down on press, removes shadow */
-  .btn-tactile {
-    @apply inline-flex items-center justify-center gap-2 font-bold text-base h-14 px-6 border-2 select-none;
-    background-color: var(--color-primary);
-    color: var(--color-primary-foreground);
-    border-color: var(--color-border-strong);
-    box-shadow: 0 4px 0 0 var(--color-border-strong);
-    transition: transform 75ms cubic-bezier(0.2, 0, 0, 1), box-shadow 75ms cubic-bezier(0.2, 0, 0, 1), background-color 75ms;
+  /* Form label — 11px uppercase, muted */
+  .field-label {
+    display: block;
+    font-size: 11px;
+    font-weight: 500;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    color: var(--color-muted-foreground);
+    margin-bottom: 6px;
   }
-  .btn-tactile:hover { background-color: var(--color-primary-hover); }
-  .btn-tactile:active {
-    transform: translateY(4px);
-    box-shadow: 0 0 0 0 var(--color-border-strong);
-  }
-  .btn-tactile-danger {
-    background-color: var(--color-destructive);
-    color: var(--color-destructive-foreground);
-  }
-  .btn-tactile-danger:hover { background-color: oklch(0.5 0.22 27); }
-  .btn-tactile-success {
-    background-color: var(--color-success);
-    color: var(--color-success-foreground);
-  }
-  .btn-tactile-ghost {
-    background-color: var(--color-card);
-    color: var(--color-foreground);
-  }
-  .btn-tactile-ghost:hover { background-color: var(--color-surface-alt); }
 
+  /* Input field — calm, flat, large tap target */
   .field-input {
-    @apply w-full h-14 px-4 text-lg font-semibold bg-white border-2 outline-none;
-    border-color: var(--color-border);
+    width: 100%;
+    height: 48px;
+    padding: 0 14px;
+    font-size: 15px;
+    font-weight: 400;
     color: var(--color-foreground);
-    border-radius: 4px;
+    background-color: var(--color-secondary);
+    border: 1px solid var(--color-border-strong);
+    border-radius: 10px;
+    outline: none;
+    appearance: none;
+    -webkit-appearance: none;
+    transition: border-color 80ms ease;
   }
+  .field-input::placeholder { color: var(--color-muted-foreground); }
   .field-input:focus {
     border-color: var(--color-primary);
-    border-width: 3px;
-    padding: calc(0.875rem - 1px) calc(1rem - 1px);
+    border-width: 2px;
+    padding: 0 13px;
   }
-  .field-input.mono { font-family: var(--font-mono); letter-spacing: 0; }
 
-  .field-label {
-    @apply block text-sm font-bold uppercase tracking-wide mb-2;
-    color: var(--color-foreground);
-    letter-spacing: 0.04em;
+  /* Select reset, with a subtle chevron */
+  select.field-input {
+    background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8' fill='none'><path d='M1 1.5L6 6.5L11 1.5' stroke='%236B7280' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'/></svg>");
+    background-repeat: no-repeat;
+    background-position: right 14px center;
+    padding-right: 36px;
   }
+
+  /* Primary green CTA */
+  .btn-primary {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 100%;
+    height: 52px;
+    font-size: 15px;
+    font-weight: 500;
+    color: var(--color-primary-foreground);
+    background-color: var(--color-primary);
+    border: none;
+    border-radius: 12px;
+    cursor: pointer;
+    transition: background-color 80ms ease;
+  }
+  .btn-primary:hover { background-color: var(--color-primary-hover); }
+  .btn-primary:active { background-color: var(--color-primary-hover); }
+  .btn-primary:disabled { opacity: 0.6; cursor: not-allowed; }
+
+  /* "Mark as left" pale red */
+  .btn-leave {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 100%;
+    height: 42px;
+    font-size: 14px;
+    font-weight: 500;
+    color: #B91C1C;
+    background-color: #FEF2F2;
+    border: 1px solid #FECACA;
+    border-radius: 8px;
+    cursor: pointer;
+    transition: background-color 80ms ease;
+  }
+  .btn-leave:hover { background-color: #FEE2E2; }
 }

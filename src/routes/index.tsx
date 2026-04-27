@@ -1,170 +1,210 @@
-import { createFileRoute, Link } from "@tanstack/react-router";
-import { useMemo, useState } from "react";
-import { Search, UserPlus, Clock } from "lucide-react";
+import { createFileRoute } from "@tanstack/react-router";
+import { useState } from "react";
+import { toast } from "sonner";
 import { AppLayout } from "@/components/AppLayout";
-import { useVisitorRecords, formatTime, type VisitorRecord } from "@/lib/visitor-store";
+import {
+  useVisitorRecords,
+  type VisitorType,
+  type VisitorPurpose,
+} from "@/lib/visitor-store";
 
 export const Route = createFileRoute("/")({
   head: () => ({
     meta: [
-      { title: "Live Roster — Visit Byimana" },
-      { name: "description", content: "Currently inside the school. Tap to check visitors out." },
+      { title: "Check In — Visit Byimana" },
+      {
+        name: "description",
+        content:
+          "Log a new visitor at Ecole des Sciences Byimana. Works fully offline.",
+      },
     ],
   }),
-  component: DashboardPage,
+  component: CheckInPage,
 });
 
-function DashboardPage() {
-  const { records, hydrated, checkOut } = useVisitorRecords();
-  const [query, setQuery] = useState("");
-  const [leavingId, setLeavingId] = useState<string | null>(null);
+const PURPOSES: VisitorPurpose[] = [
+  "Parent visit",
+  "Delivery",
+  "Official business",
+  "Maintenance",
+  "Other",
+];
 
-  const inside = useMemo(
-    () => records.filter((r) => r.status === "inside"),
-    [records]
-  );
-  const filtered = useMemo(() => {
-    const q = query.trim().toLowerCase();
-    if (!q) return inside;
-    return inside.filter(
-      (r) =>
-        r.name.toLowerCase().includes(q) ||
-        r.nationalId.toLowerCase().includes(q) ||
-        r.phone.toLowerCase().includes(q) ||
-        r.personToVisit.toLowerCase().includes(q)
-    );
-  }, [inside, query]);
+const TYPES: VisitorType[] = ["Student", "Staff", "Other"];
 
-  const handleCheckOut = (id: string) => {
-    setLeavingId(id);
-    setTimeout(() => {
-      checkOut(id);
-      setLeavingId(null);
-    }, 600);
+interface FormState {
+  fullName: string;
+  idNumber: string;
+  phone: string;
+  visitingType: VisitorType;
+  personName: string;
+  classRole: string;
+  purpose: VisitorPurpose;
+}
+
+const empty: FormState = {
+  fullName: "",
+  idNumber: "",
+  phone: "",
+  visitingType: "Student",
+  personName: "",
+  classRole: "",
+  purpose: "Parent visit",
+};
+
+function CheckInPage() {
+  const { addVisitor } = useVisitorRecords();
+  const [form, setForm] = useState<FormState>(empty);
+  const [errors, setErrors] = useState<{ fullName?: string; idNumber?: string }>({});
+
+  const update = <K extends keyof FormState>(key: K, value: FormState[K]) =>
+    setForm((f) => ({ ...f, [key]: value }));
+
+  const onSubmit = (e: React.FormEvent) => {
+    e.preventDefault();
+    const next: typeof errors = {};
+    if (!form.fullName.trim()) next.fullName = "Full name is required";
+    if (!form.idNumber.trim()) next.idNumber = "ID number is required";
+    setErrors(next);
+    if (Object.keys(next).length > 0) return;
+
+    addVisitor({
+      fullName: form.fullName.trim(),
+      idNumber: form.idNumber.trim(),
+      phone: form.phone.trim(),
+      visitingType: form.visitingType,
+      personName: form.personName.trim(),
+      classRole: form.classRole.trim(),
+      purpose: form.purpose,
+    });
+
+    toast.success("✓ Visitor checked in", {
+      position: "bottom-center",
+      style: {
+        background: "#1A6B4A",
+        color: "#FFFFFF",
+        border: "none",
+      },
+    });
+    setForm(empty);
+    setErrors({});
   };
 
   return (
     <AppLayout>
-      {/* Header */}
-      <header className="px-4 pt-5 pb-3 bg-card border-b-2 border-border">
-        <div className="flex items-baseline justify-between">
-          <h1 className="text-2xl font-extrabold tracking-tight text-primary">
-            Visit Byimana
-          </h1>
-          <div className="text-right">
-            <div className="font-mono text-3xl font-bold leading-none text-foreground">
-              {inside.length}
-            </div>
-            <div className="text-xs font-bold uppercase tracking-wide text-muted-foreground">
-              Inside
-            </div>
-          </div>
-        </div>
-        <p className="text-xs font-bold uppercase tracking-wider text-muted-foreground mt-1">
-          Ecole Des Sciences Byimana · Live Roster
-        </p>
-      </header>
-
-      {/* Search */}
-      <div className="sticky top-[42px] z-30 bg-background px-4 py-3 border-b-2 border-border">
-        <div className="relative">
-          <Search
-            className="absolute left-4 top-1/2 -translate-y-1/2 h-5 w-5 text-muted-foreground"
-            strokeWidth={2.5}
-          />
+      <form onSubmit={onSubmit} className="px-4 py-5 space-y-4">
+        <Field
+          label="Full name"
+          error={errors.fullName}
+        >
           <input
-            value={query}
-            onChange={(e) => setQuery(e.target.value)}
-            placeholder="Search name, ID, phone..."
-            className="field-input pl-12"
+            type="text"
+            inputMode="text"
+            autoComplete="off"
+            placeholder="Visitor's full name"
+            value={form.fullName}
+            onChange={(e) => update("fullName", e.target.value)}
+            className="field-input"
           />
-        </div>
-      </div>
+        </Field>
 
-      {/* List */}
-      <div className="px-4 py-4 space-y-3">
-        {!hydrated ? null : filtered.length === 0 ? (
-          <EmptyState hasInside={inside.length > 0} />
-        ) : (
-          filtered.map((r) => (
-            <VisitorCard
-              key={r.id}
-              record={r}
-              leaving={leavingId === r.id}
-              onCheckOut={() => handleCheckOut(r.id)}
-            />
-          ))
-        )}
-      </div>
+        <Field label="ID number" error={errors.idNumber}>
+          <input
+            type="text"
+            inputMode="numeric"
+            autoComplete="off"
+            placeholder="National ID number"
+            value={form.idNumber}
+            onChange={(e) => update("idNumber", e.target.value)}
+            className="field-input"
+          />
+        </Field>
+
+        <Field label="Phone number">
+          <input
+            type="tel"
+            inputMode="tel"
+            autoComplete="off"
+            placeholder="Phone number"
+            value={form.phone}
+            onChange={(e) => update("phone", e.target.value)}
+            className="field-input"
+          />
+        </Field>
+
+        <Field label="Visiting">
+          <select
+            value={form.visitingType}
+            onChange={(e) => update("visitingType", e.target.value as VisitorType)}
+            className="field-input"
+          >
+            {TYPES.map((t) => (
+              <option key={t} value={t}>
+                {t}
+              </option>
+            ))}
+          </select>
+        </Field>
+
+        <Field label="Name of person visiting">
+          <input
+            type="text"
+            autoComplete="off"
+            placeholder="Student or staff name"
+            value={form.personName}
+            onChange={(e) => update("personName", e.target.value)}
+            className="field-input"
+          />
+        </Field>
+
+        <Field label="Class / Role">
+          <input
+            type="text"
+            autoComplete="off"
+            placeholder="e.g. S4A or Teacher"
+            value={form.classRole}
+            onChange={(e) => update("classRole", e.target.value)}
+            className="field-input"
+          />
+        </Field>
+
+        <Field label="Purpose of visit">
+          <select
+            value={form.purpose}
+            onChange={(e) => update("purpose", e.target.value as VisitorPurpose)}
+            className="field-input"
+          >
+            {PURPOSES.map((p) => (
+              <option key={p} value={p}>
+                {p}
+              </option>
+            ))}
+          </select>
+        </Field>
+
+        <button type="submit" className="btn-primary mt-2">
+          Check in visitor
+        </button>
+      </form>
     </AppLayout>
   );
 }
 
-function VisitorCard({
-  record,
-  leaving,
-  onCheckOut,
+function Field({
+  label,
+  children,
+  error,
 }: {
-  record: VisitorRecord;
-  leaving: boolean;
-  onCheckOut: () => void;
+  label: string;
+  children: React.ReactNode;
+  error?: string;
 }) {
   return (
-    <div
-      className={`bg-card border-2 border-border-strong overflow-hidden transition-all ${
-        leaving ? "opacity-0 scale-95 max-h-0 my-0 py-0 border-0" : "max-h-[400px]"
-      }`}
-      style={{ borderRadius: 8, transitionDuration: leaving ? "200ms" : "0ms" }}
-    >
-      <div className="p-4 flex items-stretch gap-3">
-        <div className="flex-1 min-w-0">
-          <div className="text-lg font-extrabold leading-tight text-foreground truncate">
-            {record.name}
-          </div>
-          <div className="font-mono text-sm font-semibold text-muted-foreground mt-1 truncate">
-            ID {record.nationalId}
-          </div>
-          <div className="font-mono text-sm font-semibold text-muted-foreground truncate">
-            {record.phone}
-          </div>
-          <div className="mt-2 flex flex-wrap gap-2">
-            <span className="inline-flex items-center gap-1 px-2 py-1 bg-secondary text-primary text-xs font-bold uppercase tracking-wide rounded-full">
-              {record.purpose}
-            </span>
-            <span className="inline-flex items-center gap-1 px-2 py-1 bg-surface-alt text-foreground text-xs font-bold rounded-full">
-              → {record.personToVisit}
-            </span>
-            <span className="inline-flex items-center gap-1 px-2 py-1 font-mono text-xs font-bold text-muted-foreground">
-              <Clock className="h-3 w-3" strokeWidth={3} /> {formatTime(record.checkInAt)}
-            </span>
-          </div>
-        </div>
-        <button
-          onClick={onCheckOut}
-          disabled={leaving}
-          className={`btn-tactile ${leaving ? "btn-tactile-success" : "btn-tactile-danger"} h-auto px-4 text-sm shrink-0`}
-          style={{ borderRadius: 4 }}
-        >
-          {leaving ? "CHECKED OUT" : "CHECK OUT"}
-        </button>
-      </div>
-    </div>
-  );
-}
-
-function EmptyState({ hasInside }: { hasInside: boolean }) {
-  return (
-    <div className="bg-card border-2 border-dashed border-border p-8 text-center" style={{ borderRadius: 8 }}>
-      <p className="text-lg font-bold text-foreground">
-        {hasInside ? "No matches" : "No visitors inside"}
-      </p>
-      <p className="text-sm text-muted-foreground mt-1 mb-4">
-        {hasInside ? "Try a different search." : "Tap below to log a new entry."}
-      </p>
-      {!hasInside && (
-        <Link to="/new" className="btn-tactile inline-flex" style={{ borderRadius: 4 }}>
-          <UserPlus className="h-5 w-5" strokeWidth={2.5} /> NEW VISITOR
-        </Link>
+    <div>
+      <label className="field-label">{label}</label>
+      {children}
+      {error && (
+        <p style={{ color: "#B91C1C", fontSize: 12, marginTop: 6 }}>{error}</p>
       )}
     </div>
   );
