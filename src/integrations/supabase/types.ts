@@ -14,7 +14,51 @@ export type Database = {
   }
   public: {
     Tables: {
-      [_ in never]: never
+      visitors: {
+        Row: {
+          class_role: string | null
+          created_at: string
+          entered_at: string
+          full_name: string
+          id: string
+          id_number: string | null
+          left_at: string | null
+          person_name: string | null
+          phone: string | null
+          purpose: string
+          status: string
+          visiting_type: string
+        }
+        Insert: {
+          class_role?: string | null
+          created_at?: string
+          entered_at?: string
+          full_name: string
+          id?: string
+          id_number?: string | null
+          left_at?: string | null
+          person_name?: string | null
+          phone?: string | null
+          purpose?: string
+          status?: string
+          visiting_type?: string
+        }
+        Update: {
+          class_role?: string | null
+          created_at?: string
+          entered_at?: string
+          full_name?: string
+          id?: string
+          id_number?: string | null
+          left_at?: string | null
+          person_name?: string | null
+          phone?: string | null
+          purpose?: string
+          status?: string
+          visiting_type?: string
+        }
+        Relationships: []
+      }
     }
     Views: {
       [_ in never]: never
