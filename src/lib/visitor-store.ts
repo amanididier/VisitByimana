@@ -1,5 +1,6 @@
 import { useEffect, useState, useCallback, useRef } from "react";
 import { supabase } from "@/integrations/supabase/client";
+import { getActiveGuard } from "./guard-store";
 
 export type VisitorType = "Student" | "Staff" | "Other";
 export type VisitorPurpose =
@@ -21,6 +22,8 @@ export interface VisitorRecord {
   enteredAt: string;
   leftAt: string | null;
   status: "inside" | "left";
+  guardId?: string | null;
+  guardName?: string | null;
   pending?: boolean; // true = not yet synced to cloud
 }
 
@@ -36,6 +39,8 @@ type DbRow = {
   entered_at: string;
   left_at: string | null;
   status: string;
+  guard_id?: string | null;
+  guard_name?: string | null;
 };
 
 const CACHE_KEY = "visit-byimana:cache:v1";
@@ -59,6 +64,8 @@ function rowToRecord(r: DbRow): VisitorRecord {
     enteredAt: r.entered_at,
     leftAt: r.left_at,
     status: r.status === "left" ? "left" : "inside",
+    guardId: r.guard_id ?? null,
+    guardName: r.guard_name ?? null,
   };
 }
 
