@@ -14,12 +14,38 @@ export type Database = {
   }
   public: {
     Tables: {
+      guards: {
+        Row: {
+          created_at: string
+          id: string
+          name: string
+          phone: string | null
+          pin: string
+        }
+        Insert: {
+          created_at?: string
+          id?: string
+          name: string
+          phone?: string | null
+          pin: string
+        }
+        Update: {
+          created_at?: string
+          id?: string
+          name?: string
+          phone?: string | null
+          pin?: string
+        }
+        Relationships: []
+      }
       visitors: {
         Row: {
           class_role: string | null
           created_at: string
           entered_at: string
           full_name: string
+          guard_id: string | null
+          guard_name: string | null
           id: string
           id_number: string | null
           left_at: string | null
@@ -34,6 +60,8 @@ export type Database = {
           created_at?: string
           entered_at?: string
           full_name: string
+          guard_id?: string | null
+          guard_name?: string | null
           id?: string
           id_number?: string | null
           left_at?: string | null
@@ -48,6 +76,8 @@ export type Database = {
           created_at?: string
           entered_at?: string
           full_name?: string
+          guard_id?: string | null
+          guard_name?: string | null
           id?: string
           id_number?: string | null
           left_at?: string | null
@@ -57,7 +87,15 @@ export type Database = {
           status?: string
           visiting_type?: string
         }
-        Relationships: []
+        Relationships: [
+          {
+            foreignKeyName: "visitors_guard_id_fkey"
+            columns: ["guard_id"]
+            isOneToOne: false
+            referencedRelation: "guards"
+            referencedColumns: ["id"]
+          },
+        ]
       }
     }
     Views: {

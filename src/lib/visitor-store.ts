@@ -1,5 +1,6 @@
 import { useEffect, useState, useCallback, useRef } from "react";
 import { supabase } from "@/integrations/supabase/client";
+import { getActiveGuard } from "./guard-store";
 
 export type VisitorType = "Student" | "Staff" | "Other";
 export type VisitorPurpose =
@@ -21,6 +22,8 @@ export interface VisitorRecord {
   enteredAt: string;
   leftAt: string | null;
   status: "inside" | "left";
+  guardId?: string | null;
+  guardName?: string | null;
   pending?: boolean; // true = not yet synced to cloud
 }
 
@@ -36,6 +39,8 @@ type DbRow = {
   entered_at: string;
   left_at: string | null;
   status: string;
+  guard_id?: string | null;
+  guard_name?: string | null;
 };
 
 const CACHE_KEY = "visit-byimana:cache:v1";
@@ -59,6 +64,8 @@ function rowToRecord(r: DbRow): VisitorRecord {
     enteredAt: r.entered_at,
     leftAt: r.left_at,
     status: r.status === "left" ? "left" : "inside",
+    guardId: r.guard_id ?? null,
+    guardName: r.guard_name ?? null,
   };
 }
 
@@ -131,6 +138,8 @@ async function flushQueue(): Promise<number> {
             entered_at: r.enteredAt,
             status: r.status,
             left_at: r.leftAt,
+            guard_id: r.guardId ?? null,
+            guard_name: r.guardName ?? null,
           })
           .select()
           .single();
@@ -257,12 +266,15 @@ export function useVisitorRecords() {
     async (data: Omit<VisitorRecord, "id" | "status" | "enteredAt" | "leftAt">) => {
       const localId = crypto.randomUUID();
       const now = new Date().toISOString();
+      const activeGuard = getActiveGuard();
       const optimistic: VisitorRecord = {
         ...data,
         id: localId,
         enteredAt: now,
         leftAt: null,
         status: "inside",
+        guardId: data.guardId ?? activeGuard?.id ?? null,
+        guardName: data.guardName ?? activeGuard?.name ?? null,
         pending: true,
       };
       writeCache(mergeRecords(readCache(), [optimistic]));
@@ -281,6 +293,8 @@ export function useVisitorRecords() {
               purpose: optimistic.purpose,
               entered_at: optimistic.enteredAt,
               status: "inside",
+              guard_id: optimistic.guardId ?? null,
+              guard_name: optimistic.guardName ?? null,
             })
             .select()
             .single();

@@ -1,6 +1,6 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useMemo } from "react";
-import { ClipboardList, Users, ShieldCheck, Wifi } from "lucide-react";
+import { ClipboardList, Users, ShieldCheck, Wifi, BarChart3 } from "lucide-react";
 import { AppLayout } from "@/components/AppLayout";
 import { useVisitorRecords, isToday } from "@/lib/visitor-store";
 
@@ -62,6 +62,13 @@ function HomePage() {
         >
           <Users size={18} className="mr-2" />
           View visitors log
+        </Link>
+        <Link
+          to="/report"
+          className="inline-flex items-center justify-center w-full h-[52px] rounded-xl bg-card border border-[var(--color-border)] text-foreground text-[15px] font-medium"
+        >
+          <BarChart3 size={18} className="mr-2" />
+          Monthly report
         </Link>
       </section>
 

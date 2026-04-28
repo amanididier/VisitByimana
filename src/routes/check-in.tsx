@@ -1,4 +1,4 @@
-import { createFileRoute, useNavigate } from "@tanstack/react-router";
+import { createFileRoute, useNavigate, Link } from "@tanstack/react-router";
 import { useState } from "react";
 import { toast } from "sonner";
 import { AppLayout } from "@/components/AppLayout";
@@ -7,6 +7,7 @@ import {
   type VisitorType,
   type VisitorPurpose,
 } from "@/lib/visitor-store";
+import { useActiveGuard } from "@/lib/guard-store";
 
 export const Route = createFileRoute("/check-in")({
   head: () => ({
@@ -54,6 +55,7 @@ const empty: FormState = {
 
 function CheckInPage() {
   const { addVisitor, pendingCount } = useVisitorRecords();
+  const { guard } = useActiveGuard();
   const [form, setForm] = useState<FormState>(empty);
   const [error, setError] = useState<string | undefined>();
   const [submitting, setSubmitting] = useState(false);
@@ -88,6 +90,22 @@ function CheckInPage() {
   return (
     <AppLayout pendingCount={pendingCount}>
       <form onSubmit={onSubmit} className="px-4 py-5 space-y-4">
+        <div
+          className="rounded-xl px-3.5 py-2.5 text-[12.5px] flex items-center justify-between gap-2"
+          style={{
+            backgroundColor: guard ? "#F3F8F5" : "#FEF3C7",
+            border: `1px solid ${guard ? "#D1E8DC" : "#FCD34D"}`,
+            color: guard ? "#1A3A2A" : "#92400E",
+          }}
+        >
+          <span className="truncate">
+            {guard ? <>Logging as <b>{guard.name}</b></> : "Not signed in — visits won't be tagged with a guard."}
+          </span>
+          <Link to="/guards" className="font-medium underline shrink-0">
+            {guard ? "Switch" : "Sign in"}
+          </Link>
+        </div>
+
         <Field label="Full name *">
           <input
             type="text"
