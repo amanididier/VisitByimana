@@ -1,42 +1,69 @@
 import { Link, useLocation } from "@tanstack/react-router";
-import { ClipboardList, Users } from "lucide-react";
+import { Home, ClipboardList, Users, Wifi, WifiOff, CloudOff } from "lucide-react";
+import { useEffect, useState } from "react";
 import { formatHeaderDate } from "@/lib/visitor-store";
 
-export function AppLayout({ children }: { children: React.ReactNode }) {
+export function AppLayout({
+  children,
+  pendingCount = 0,
+}: {
+  children: React.ReactNode;
+  pendingCount?: number;
+}) {
   const location = useLocation();
   const path = location.pathname;
   const today = formatHeaderDate();
 
+  const [online, setOnline] = useState(
+    typeof navigator !== "undefined" ? navigator.onLine : true
+  );
+  useEffect(() => {
+    const on = () => setOnline(true);
+    const off = () => setOnline(false);
+    window.addEventListener("online", on);
+    window.addEventListener("offline", off);
+    return () => {
+      window.removeEventListener("online", on);
+      window.removeEventListener("offline", off);
+    };
+  }, []);
+
   return (
     <div className="min-h-screen flex flex-col bg-background text-foreground antialiased">
-      {/* Header bar */}
-      <header
-        className="sticky top-0 z-40 w-full px-4 h-12 flex items-center justify-between"
-        style={{ backgroundColor: "#1A6B4A" }}
-      >
-        <h1 className="text-white" style={{ fontSize: 16, fontWeight: 500 }}>
+      <header className="sticky top-0 z-40 w-full px-4 h-12 flex items-center justify-between bg-primary text-primary-foreground">
+        <Link to="/" className="text-[16px] font-semibold tracking-tight">
           Visit Byimana
-        </h1>
-        <span
-          className="text-white"
-          style={{ fontSize: 12, fontWeight: 400, opacity: 0.9 }}
-        >
-          {today}
-        </span>
+        </Link>
+        <div className="flex items-center gap-3">
+          <span className="text-[12px] opacity-90">{today}</span>
+          <span
+            title={online ? "Online" : "Offline — saving locally"}
+            className="flex items-center gap-1 text-[11px] opacity-95"
+          >
+            {online ? <Wifi size={14} /> : <WifiOff size={14} />}
+          </span>
+        </div>
       </header>
 
-      <main className="flex-1 pb-[60px]">{children}</main>
+      {pendingCount > 0 && (
+        <div className="bg-amber-100 text-amber-900 text-[12px] font-medium px-4 py-1.5 flex items-center gap-2 border-b border-amber-200">
+          <CloudOff size={13} />
+          {pendingCount} record{pendingCount === 1 ? "" : "s"} waiting to sync
+        </div>
+      )}
 
-      {/* Bottom nav — 2 tabs */}
+      <main className="flex-1 pb-[60px] w-full max-w-[640px] mx-auto">{children}</main>
+
+      <footer className="text-center text-[11px] text-muted-foreground py-3 px-4 mb-[60px]">
+        Built with love by ICT-club to ES-Byimana
+      </footer>
+
       <nav
-        className="fixed bottom-0 left-0 right-0 z-50 grid grid-cols-2"
-        style={{
-          backgroundColor: "#FFFFFF",
-          borderTop: "1px solid #E5EDE9",
-          height: 60,
-        }}
+        className="fixed bottom-0 left-0 right-0 z-50 grid grid-cols-3 bg-card"
+        style={{ borderTop: "1px solid var(--color-border)", height: 60 }}
       >
-        <NavTab to="/" active={path === "/"} icon={<ClipboardList size={20} strokeWidth={2} />} label="Check In" />
+        <NavTab to="/" active={path === "/"} icon={<Home size={20} strokeWidth={2} />} label="Home" />
+        <NavTab to="/check-in" active={path.startsWith("/check-in")} icon={<ClipboardList size={20} strokeWidth={2} />} label="Check In" />
         <NavTab to="/visitors" active={path.startsWith("/visitors")} icon={<Users size={20} strokeWidth={2} />} label="Visitors" />
       </nav>
     </div>
@@ -49,7 +76,7 @@ function NavTab({
   icon,
   label,
 }: {
-  to: "/" | "/visitors";
+  to: "/" | "/check-in" | "/visitors";
   active: boolean;
   icon: React.ReactNode;
   label: string;
@@ -59,7 +86,7 @@ function NavTab({
       to={to}
       className="relative flex flex-col items-center justify-center gap-1"
       style={{
-        color: active ? "#1A6B4A" : "#6B7280",
+        color: active ? "var(--color-primary)" : "#6B7280",
         fontSize: 12,
         fontWeight: 500,
         height: 60,
@@ -67,8 +94,8 @@ function NavTab({
     >
       {active && (
         <span
-          className="absolute top-0 left-0 right-0"
-          style={{ height: 2, backgroundColor: "#1A6B4A" }}
+          className="absolute top-0 left-0 right-0 bg-primary"
+          style={{ height: 2 }}
         />
       )}
       {icon}
