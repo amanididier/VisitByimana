@@ -39,10 +39,14 @@ export const Route = createRootRoute({
       { name: "apple-mobile-web-app-title", content: "ByimanaGate" },
       { name: "mobile-web-app-capable", content: "yes" },
       { property: "og:title", content: "Visit Byimana — School E-Gate" },
-      { property: "og:description", content: "Digital visitor logbook for school security guards." },
+      { property: "og:description", content: "Digital visitor logbook for school security guards. Mobile-first, offline-capable e-gate management for Ecole Des Sciences Byimana." },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary" },
       { name: "twitter:site", content: "@Lovable" },
+      { name: "twitter:title", content: "Visit Byimana — School E-Gate" },
+      { name: "twitter:description", content: "Digital visitor logbook for school security guards. Mobile-first, offline-capable e-gate management for Ecole Des Sciences Byimana." },
+      { property: "og:image", content: "https://pub-bb2e103a32db4e198524a2e9ed8f35b4.r2.dev/0d671f8c-4ddd-46c4-9d56-ac547d7b5403/id-preview-1cb6a1a6--420ac4fd-dc35-4951-be05-7ad5641b03c3.lovable.app-1777357210022.png" },
+      { name: "twitter:image", content: "https://pub-bb2e103a32db4e198524a2e9ed8f35b4.r2.dev/0d671f8c-4ddd-46c4-9d56-ac547d7b5403/id-preview-1cb6a1a6--420ac4fd-dc35-4951-be05-7ad5641b03c3.lovable.app-1777357210022.png" },
     ],
     links: [
       {
