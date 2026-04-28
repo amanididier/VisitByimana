@@ -11,6 +11,7 @@
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as VisitorsRouteImport } from './routes/visitors'
 import { Route as CheckInRouteImport } from './routes/check-in'
+import { Route as IndexRouteImport } from './routes/index'
 
 const VisitorsRoute = VisitorsRouteImport.update({
   id: '/visitors',
@@ -22,29 +23,38 @@ const CheckInRoute = CheckInRouteImport.update({
   path: '/check-in',
   getParentRoute: () => rootRouteImport,
 } as any)
+const IndexRoute = IndexRouteImport.update({
+  id: '/',
+  path: '/',
+  getParentRoute: () => rootRouteImport,
+} as any)
 
 export interface FileRoutesByFullPath {
+  '/': typeof IndexRoute
   '/check-in': typeof CheckInRoute
   '/visitors': typeof VisitorsRoute
 }
 export interface FileRoutesByTo {
+  '/': typeof IndexRoute
   '/check-in': typeof CheckInRoute
   '/visitors': typeof VisitorsRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
+  '/': typeof IndexRoute
   '/check-in': typeof CheckInRoute
   '/visitors': typeof VisitorsRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
-  fullPaths: '/check-in' | '/visitors'
+  fullPaths: '/' | '/check-in' | '/visitors'
   fileRoutesByTo: FileRoutesByTo
-  to: '/check-in' | '/visitors'
-  id: '__root__' | '/check-in' | '/visitors'
+  to: '/' | '/check-in' | '/visitors'
+  id: '__root__' | '/' | '/check-in' | '/visitors'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
+  IndexRoute: typeof IndexRoute
   CheckInRoute: typeof CheckInRoute
   VisitorsRoute: typeof VisitorsRoute
 }
@@ -65,10 +75,18 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof CheckInRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/': {
+      id: '/'
+      path: '/'
+      fullPath: '/'
+      preLoaderRoute: typeof IndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
   }
 }
 
 const rootRouteChildren: RootRouteChildren = {
+  IndexRoute: IndexRoute,
   CheckInRoute: CheckInRoute,
   VisitorsRoute: VisitorsRoute,
 }
