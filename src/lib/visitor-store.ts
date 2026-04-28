@@ -138,6 +138,8 @@ async function flushQueue(): Promise<number> {
             entered_at: r.enteredAt,
             status: r.status,
             left_at: r.leftAt,
+            guard_id: r.guardId ?? null,
+            guard_name: r.guardName ?? null,
           })
           .select()
           .single();
@@ -288,6 +290,8 @@ export function useVisitorRecords() {
               purpose: optimistic.purpose,
               entered_at: optimistic.enteredAt,
               status: "inside",
+              guard_id: optimistic.guardId ?? null,
+              guard_name: optimistic.guardName ?? null,
             })
             .select()
             .single();
