@@ -10,6 +10,7 @@
 
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as VisitorsRouteImport } from './routes/visitors'
+import { Route as ReportRouteImport } from './routes/report'
 import { Route as GuardsRouteImport } from './routes/guards'
 import { Route as CheckInRouteImport } from './routes/check-in'
 import { Route as IndexRouteImport } from './routes/index'
@@ -17,6 +18,11 @@ import { Route as IndexRouteImport } from './routes/index'
 const VisitorsRoute = VisitorsRouteImport.update({
   id: '/visitors',
   path: '/visitors',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ReportRoute = ReportRouteImport.update({
+  id: '/report',
+  path: '/report',
   getParentRoute: () => rootRouteImport,
 } as any)
 const GuardsRoute = GuardsRouteImport.update({
@@ -39,12 +45,14 @@ export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/check-in': typeof CheckInRoute
   '/guards': typeof GuardsRoute
+  '/report': typeof ReportRoute
   '/visitors': typeof VisitorsRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/check-in': typeof CheckInRoute
   '/guards': typeof GuardsRoute
+  '/report': typeof ReportRoute
   '/visitors': typeof VisitorsRoute
 }
 export interface FileRoutesById {
@@ -52,20 +60,22 @@ export interface FileRoutesById {
   '/': typeof IndexRoute
   '/check-in': typeof CheckInRoute
   '/guards': typeof GuardsRoute
+  '/report': typeof ReportRoute
   '/visitors': typeof VisitorsRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
-  fullPaths: '/' | '/check-in' | '/guards' | '/visitors'
+  fullPaths: '/' | '/check-in' | '/guards' | '/report' | '/visitors'
   fileRoutesByTo: FileRoutesByTo
-  to: '/' | '/check-in' | '/guards' | '/visitors'
-  id: '__root__' | '/' | '/check-in' | '/guards' | '/visitors'
+  to: '/' | '/check-in' | '/guards' | '/report' | '/visitors'
+  id: '__root__' | '/' | '/check-in' | '/guards' | '/report' | '/visitors'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
   CheckInRoute: typeof CheckInRoute
   GuardsRoute: typeof GuardsRoute
+  ReportRoute: typeof ReportRoute
   VisitorsRoute: typeof VisitorsRoute
 }
 
@@ -76,6 +86,13 @@ declare module '@tanstack/react-router' {
       path: '/visitors'
       fullPath: '/visitors'
       preLoaderRoute: typeof VisitorsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/report': {
+      id: '/report'
+      path: '/report'
+      fullPath: '/report'
+      preLoaderRoute: typeof ReportRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/guards': {
@@ -106,6 +123,7 @@ const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   CheckInRoute: CheckInRoute,
   GuardsRoute: GuardsRoute,
+  ReportRoute: ReportRoute,
   VisitorsRoute: VisitorsRoute,
 }
 export const routeTree = rootRouteImport
