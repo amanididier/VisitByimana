@@ -1,211 +1,127 @@
-import { createFileRoute } from "@tanstack/react-router";
-import { useState } from "react";
-import { toast } from "sonner";
+import { createFileRoute, Link } from "@tanstack/react-router";
+import { useMemo } from "react";
+import { ClipboardList, Users, ShieldCheck, Wifi } from "lucide-react";
 import { AppLayout } from "@/components/AppLayout";
-import {
-  useVisitorRecords,
-  type VisitorType,
-  type VisitorPurpose,
-} from "@/lib/visitor-store";
+import { useVisitorRecords, isToday } from "@/lib/visitor-store";
 
 export const Route = createFileRoute("/")({
   head: () => ({
     meta: [
-      { title: "Check In — Visit Byimana" },
+      { title: "Visit Byimana — School Gate Logbook" },
       {
         name: "description",
         content:
-          "Log a new visitor at Ecole des Sciences Byimana. Works fully offline.",
+          "Digital visitor logbook for Ecole des Sciences Byimana. Fast check-in that works online and offline on phone or PC.",
+      },
+      { property: "og:title", content: "Visit Byimana — School Gate Logbook" },
+      {
+        property: "og:description",
+        content: "Digital visitor logbook for Ecole des Sciences Byimana.",
       },
     ],
   }),
-  component: CheckInPage,
+  component: HomePage,
 });
 
-const PURPOSES: VisitorPurpose[] = [
-  "Parent visit",
-  "Delivery",
-  "Official business",
-  "Maintenance",
-  "Other",
-];
-
-const TYPES: VisitorType[] = ["Student", "Staff", "Other"];
-
-interface FormState {
-  fullName: string;
-  idNumber: string;
-  phone: string;
-  visitingType: VisitorType;
-  personName: string;
-  classRole: string;
-  purpose: VisitorPurpose;
-}
-
-const empty: FormState = {
-  fullName: "",
-  idNumber: "",
-  phone: "",
-  visitingType: "Student",
-  personName: "",
-  classRole: "",
-  purpose: "Parent visit",
-};
-
-function CheckInPage() {
-  const { addVisitor } = useVisitorRecords();
-  const [form, setForm] = useState<FormState>(empty);
-  const [errors, setErrors] = useState<{ fullName?: string; idNumber?: string }>({});
-
-  const update = <K extends keyof FormState>(key: K, value: FormState[K]) =>
-    setForm((f) => ({ ...f, [key]: value }));
-
-  const onSubmit = (e: React.FormEvent) => {
-    e.preventDefault();
-    const next: typeof errors = {};
-    if (!form.fullName.trim()) next.fullName = "Full name is required";
-    if (!form.idNumber.trim()) next.idNumber = "ID number is required";
-    setErrors(next);
-    if (Object.keys(next).length > 0) return;
-
-    addVisitor({
-      fullName: form.fullName.trim(),
-      idNumber: form.idNumber.trim(),
-      phone: form.phone.trim(),
-      visitingType: form.visitingType,
-      personName: form.personName.trim(),
-      classRole: form.classRole.trim(),
-      purpose: form.purpose,
-    });
-
-    toast.success("✓ Visitor checked in", {
-      position: "bottom-center",
-      style: {
-        background: "#1A6B4A",
-        color: "#FFFFFF",
-        border: "none",
-      },
-    });
-    setForm(empty);
-    setErrors({});
-  };
+function HomePage() {
+  const { records, pendingCount } = useVisitorRecords();
+  const insideCount = useMemo(
+    () => records.filter((r) => r.status === "inside").length,
+    [records]
+  );
+  const todayCount = useMemo(
+    () => records.filter((r) => isToday(r.enteredAt)).length,
+    [records]
+  );
 
   return (
-    <AppLayout>
-      <form onSubmit={onSubmit} className="px-4 py-5 space-y-4">
-        <Field
-          label="Full name"
-          error={errors.fullName}
+    <AppLayout pendingCount={pendingCount}>
+      <section className="px-4 pt-6 pb-2">
+        <h1 className="text-[26px] leading-tight font-semibold text-foreground text-balance">
+          Welcome to the gate, guardian.
+        </h1>
+        <p className="mt-2 text-[14px] text-muted-foreground">
+          Ecole des Sciences Byimana — quick visitor check-in that works online
+          and offline.
+        </p>
+      </section>
+
+      <section className="px-4 mt-4 grid grid-cols-2 gap-3">
+        <Stat label="Currently inside" value={insideCount} />
+        <Stat label="Today" value={todayCount} />
+      </section>
+
+      <section className="px-4 mt-5 grid gap-3">
+        <Link to="/check-in" className="btn-primary">
+          <ClipboardList size={18} className="mr-2" />
+          Check in a visitor
+        </Link>
+        <Link
+          to="/visitors"
+          className="inline-flex items-center justify-center w-full h-[52px] rounded-xl bg-card border border-[var(--color-border)] text-foreground text-[15px] font-medium"
         >
-          <input
-            type="text"
-            inputMode="text"
-            autoComplete="off"
-            placeholder="Visitor's full name"
-            value={form.fullName}
-            onChange={(e) => update("fullName", e.target.value)}
-            className="field-input"
+          <Users size={18} className="mr-2" />
+          View visitors log
+        </Link>
+      </section>
+
+      <section className="px-4 mt-7">
+        <h2 className="text-[12px] font-semibold uppercase tracking-wider text-muted-foreground mb-3">
+          How it works
+        </h2>
+        <div className="space-y-3">
+          <Tip
+            icon={<Wifi size={16} />}
+            title="Online & offline"
+            body="Check-ins save instantly. If the network drops, they're stored locally and sync when you're back online."
           />
-        </Field>
-
-        <Field label="ID number" error={errors.idNumber}>
-          <input
-            type="text"
-            inputMode="numeric"
-            autoComplete="off"
-            placeholder="National ID number"
-            value={form.idNumber}
-            onChange={(e) => update("idNumber", e.target.value)}
-            className="field-input"
+          <Tip
+            icon={<ShieldCheck size={16} />}
+            title="Shared across devices"
+            body="The visitor log is shared in real time between every guard's phone and the office PC."
           />
-        </Field>
-
-        <Field label="Phone number">
-          <input
-            type="tel"
-            inputMode="tel"
-            autoComplete="off"
-            placeholder="Phone number"
-            value={form.phone}
-            onChange={(e) => update("phone", e.target.value)}
-            className="field-input"
-          />
-        </Field>
-
-        <Field label="Visiting">
-          <select
-            value={form.visitingType}
-            onChange={(e) => update("visitingType", e.target.value as VisitorType)}
-            className="field-input"
-          >
-            {TYPES.map((t) => (
-              <option key={t} value={t}>
-                {t}
-              </option>
-            ))}
-          </select>
-        </Field>
-
-        <Field label="Name of person visiting">
-          <input
-            type="text"
-            autoComplete="off"
-            placeholder="Student or staff name"
-            value={form.personName}
-            onChange={(e) => update("personName", e.target.value)}
-            className="field-input"
-          />
-        </Field>
-
-        <Field label="Class / Role">
-          <input
-            type="text"
-            autoComplete="off"
-            placeholder="e.g. S4A or Teacher"
-            value={form.classRole}
-            onChange={(e) => update("classRole", e.target.value)}
-            className="field-input"
-          />
-        </Field>
-
-        <Field label="Purpose of visit">
-          <select
-            value={form.purpose}
-            onChange={(e) => update("purpose", e.target.value as VisitorPurpose)}
-            className="field-input"
-          >
-            {PURPOSES.map((p) => (
-              <option key={p} value={p}>
-                {p}
-              </option>
-            ))}
-          </select>
-        </Field>
-
-        <button type="submit" className="btn-primary mt-2">
-          Check in visitor
-        </button>
-      </form>
+        </div>
+      </section>
     </AppLayout>
   );
 }
 
-function Field({
-  label,
-  children,
-  error,
+function Stat({ label, value }: { label: string; value: number }) {
+  return (
+    <div className="bg-card border border-[var(--color-border)] rounded-xl py-4 flex flex-col items-center">
+      <div
+        className="text-[28px] font-semibold text-foreground leading-none"
+        style={{ fontVariantNumeric: "tabular-nums" }}
+      >
+        {value}
+      </div>
+      <div className="mt-1.5 text-[11px] uppercase tracking-wider text-muted-foreground font-medium">
+        {label}
+      </div>
+    </div>
+  );
+}
+
+function Tip({
+  icon,
+  title,
+  body,
 }: {
-  label: string;
-  children: React.ReactNode;
-  error?: string;
+  icon: React.ReactNode;
+  title: string;
+  body: string;
 }) {
   return (
-    <div>
-      <label className="field-label">{label}</label>
-      {children}
-      {error && (
-        <p style={{ color: "#B91C1C", fontSize: 12, marginTop: 6 }}>{error}</p>
-      )}
+    <div className="flex gap-3 bg-card border border-[var(--color-border)] rounded-xl p-3.5">
+      <div className="shrink-0 w-9 h-9 rounded-lg bg-[var(--color-surface-alt)] text-primary flex items-center justify-center">
+        {icon}
+      </div>
+      <div className="min-w-0">
+        <p className="text-[14px] font-semibold text-foreground">{title}</p>
+        <p className="mt-0.5 text-[12.5px] text-muted-foreground leading-snug">
+          {body}
+        </p>
+      </div>
     </div>
   );
 }

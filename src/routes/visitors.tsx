@@ -23,7 +23,7 @@ export const Route = createFileRoute("/visitors")({
 });
 
 function VisitorsPage() {
-  const { records, hydrated, markLeft } = useVisitorRecords();
+  const { records, hydrated, markLeft, pendingCount } = useVisitorRecords();
 
   const insideCount = useMemo(
     () => records.filter((r) => r.status === "inside").length,
@@ -45,7 +45,7 @@ function VisitorsPage() {
   );
 
   return (
-    <AppLayout>
+    <AppLayout pendingCount={pendingCount}>
       <div className="px-4 py-4">
         {/* Stat pills */}
         <div className="grid grid-cols-2 gap-3">
