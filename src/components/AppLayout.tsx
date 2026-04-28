@@ -1,5 +1,5 @@
 import { Link, useLocation } from "@tanstack/react-router";
-import { Home, ClipboardList, Users, Wifi, WifiOff, CloudOff, Shield, BarChart3 } from "lucide-react";
+import { Home, ClipboardList, Users, Wifi, WifiOff, CloudOff, RefreshCw } from "lucide-react";
 import { useEffect, useState } from "react";
 import { formatHeaderDate } from "@/lib/visitor-store";
 import { useActiveGuard } from "@/lib/guard-store";
@@ -18,9 +18,16 @@ export function AppLayout({
 
   // Default to true on first render to match SSR; update on mount.
   const [online, setOnline] = useState(true);
+  const [mounted, setMounted] = useState(false);
+  const [syncing, setSyncing] = useState(false);
   useEffect(() => {
+    setMounted(true);
     setOnline(navigator.onLine);
-    const on = () => setOnline(true);
+    const on = () => {
+      setOnline(true);
+      setSyncing(true);
+      window.setTimeout(() => setSyncing(false), 2500);
+    };
     const off = () => setOnline(false);
     window.addEventListener("online", on);
     window.addEventListener("offline", off);
@@ -29,6 +36,13 @@ export function AppLayout({
       window.removeEventListener("offline", off);
     };
   }, []);
+
+  useEffect(() => {
+    if (syncing && pendingCount === 0) {
+      const t = window.setTimeout(() => setSyncing(false), 800);
+      return () => window.clearTimeout(t);
+    }
+  }, [syncing, pendingCount]);
 
   return (
     <div className="min-h-screen flex flex-col bg-background text-foreground antialiased">
@@ -49,15 +63,24 @@ export function AppLayout({
             title={online ? "Online" : "Offline — saving locally"}
             className="flex items-center gap-1 text-[11px] opacity-95"
           >
-            {online ? <Wifi size={14} /> : <WifiOff size={14} />}
+            {!mounted || online ? <Wifi size={14} /> : <WifiOff size={14} />}
           </span>
         </div>
       </header>
 
-      {pendingCount > 0 && (
-        <div className="bg-amber-100 text-amber-900 text-[12px] font-medium px-4 py-1.5 flex items-center gap-2 border-b border-amber-200">
-          <CloudOff size={13} />
-          {pendingCount} record{pendingCount === 1 ? "" : "s"} waiting to sync
+      {mounted && !online && (
+        <div className="bg-amber-100 text-amber-900 text-[12.5px] font-medium px-4 py-2 flex items-center gap-2 border-b border-amber-200">
+          <CloudOff size={14} />
+          Offline — data saved on phone
+          {pendingCount > 0 && (
+            <span className="ml-auto opacity-80">{pendingCount} pending</span>
+          )}
+        </div>
+      )}
+      {mounted && online && (syncing || pendingCount > 0) && (
+        <div className="bg-emerald-100 text-emerald-900 text-[12.5px] font-medium px-4 py-2 flex items-center gap-2 border-b border-emerald-200">
+          <RefreshCw size={14} className="animate-spin" />
+          Syncing {pendingCount > 0 ? `${pendingCount} record${pendingCount === 1 ? "" : "s"}` : "…"}
         </div>
       )}
 
@@ -68,14 +91,12 @@ export function AppLayout({
       </footer>
 
       <nav
-        className="fixed bottom-0 left-0 right-0 z-50 grid grid-cols-5 bg-card"
+        className="fixed bottom-0 left-0 right-0 z-50 grid grid-cols-3 bg-card"
         style={{ borderTop: "1px solid var(--color-border)", height: 60 }}
       >
         <NavTab to="/" active={path === "/"} icon={<Home size={20} strokeWidth={2} />} label="Home" />
         <NavTab to="/check-in" active={path.startsWith("/check-in")} icon={<ClipboardList size={20} strokeWidth={2} />} label="Check In" />
         <NavTab to="/visitors" active={path.startsWith("/visitors")} icon={<Users size={20} strokeWidth={2} />} label="Visitors" />
-        <NavTab to="/report" active={path.startsWith("/report")} icon={<BarChart3 size={20} strokeWidth={2} />} label="Report" />
-        <NavTab to="/guards" active={path.startsWith("/guards")} icon={<Shield size={20} strokeWidth={2} />} label="Guards" />
       </nav>
     </div>
   );
