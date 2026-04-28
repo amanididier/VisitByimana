@@ -266,12 +266,15 @@ export function useVisitorRecords() {
     async (data: Omit<VisitorRecord, "id" | "status" | "enteredAt" | "leftAt">) => {
       const localId = crypto.randomUUID();
       const now = new Date().toISOString();
+      const activeGuard = getActiveGuard();
       const optimistic: VisitorRecord = {
         ...data,
         id: localId,
         enteredAt: now,
         leftAt: null,
         status: "inside",
+        guardId: data.guardId ?? activeGuard?.id ?? null,
+        guardName: data.guardName ?? activeGuard?.name ?? null,
         pending: true,
       };
       writeCache(mergeRecords(readCache(), [optimistic]));
