@@ -76,32 +76,32 @@
 
 :root {
   --radius: 0.75rem;
-  /* Visit Byimana — calm green palette (exact spec hex values) */
-  --background: oklch(0.984 0.005 160);          /* #F8FAF9 page bg */
-  --foreground: oklch(0.255 0.04 155);           /* #1A3A2A body text */
-  --card: oklch(1 0 0);                          /* #FFFFFF */
-  --card-foreground: oklch(0.255 0.04 155);
+  /* Visit Byimana — friendly fresh green palette */
+  --background: oklch(0.985 0.012 155);          /* very soft mint #F4FBF6 */
+  --foreground: oklch(0.26 0.045 155);           /* deep forest text */
+  --card: oklch(1 0 0);
+  --card-foreground: oklch(0.26 0.045 155);
   --popover: oklch(1 0 0);
-  --popover-foreground: oklch(0.255 0.04 155);
-  --primary: oklch(0.45 0.09 156);               /* #1A6B4A header/brand green */
+  --popover-foreground: oklch(0.26 0.045 155);
+  --primary: oklch(0.62 0.15 152);               /* friendly green ~ #2EA86A */
   --primary-foreground: oklch(1 0 0);
-  --primary-hover: oklch(0.40 0.09 156);
-  --secondary: oklch(0.96 0.02 156);             /* #F3F8F5 input bg */
-  --secondary-foreground: oklch(0.255 0.04 155);
-  --muted: oklch(0.96 0.02 156);
-  --muted-foreground: oklch(0.55 0.012 256);     /* #6B7280 */
-  --accent: oklch(0.92 0.06 160);                /* #D1FAE5 inside badge bg */
-  --accent-foreground: oklch(0.36 0.10 158);     /* #065F46 inside badge text */
-  --destructive: oklch(0.50 0.18 25);            /* #B91C1C */
+  --primary-hover: oklch(0.55 0.15 152);
+  --secondary: oklch(0.965 0.025 155);
+  --secondary-foreground: oklch(0.26 0.045 155);
+  --muted: oklch(0.965 0.025 155);
+  --muted-foreground: oklch(0.55 0.012 256);
+  --accent: oklch(0.92 0.07 158);
+  --accent-foreground: oklch(0.38 0.10 158);
+  --destructive: oklch(0.50 0.18 25);
   --destructive-foreground: oklch(1 0 0);
-  --success: oklch(0.45 0.09 156);
+  --success: oklch(0.62 0.15 152);
   --success-foreground: oklch(1 0 0);
   --warning: oklch(0.68 0.16 60);
-  --border: oklch(0.92 0.02 156);                /* #E5EDE9 card border */
-  --border-strong: oklch(0.90 0.04 156);         /* #D1E8DC input border */
-  --surface-alt: oklch(0.96 0.02 156);           /* #F3F8F5 */
-  --input: oklch(0.90 0.04 156);
-  --ring: oklch(0.45 0.09 156);
+  --border: oklch(0.92 0.025 155);
+  --border-strong: oklch(0.88 0.04 155);
+  --surface-alt: oklch(0.965 0.025 155);
+  --input: oklch(0.88 0.04 155);
+  --ring: oklch(0.62 0.15 152);
   --chart-1: oklch(0.646 0.222 41.116);
   --chart-2: oklch(0.6 0.118 184.704);
   --chart-3: oklch(0.398 0.07 227.392);
