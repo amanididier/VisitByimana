@@ -140,6 +140,7 @@ function VisitorCard({
             style={{ fontSize: 11, color: "#6B7280" }}
           >
             {formatTime(record.enteredAt)} · {record.purpose}
+            {record.guardName ? ` · by ${record.guardName}` : ""}
           </div>
         </div>
         <Badge inside={isInside} />
