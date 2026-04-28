@@ -1,7 +1,8 @@
 import { Link, useLocation } from "@tanstack/react-router";
-import { Home, ClipboardList, Users, Wifi, WifiOff, CloudOff } from "lucide-react";
+import { Home, ClipboardList, Users, Wifi, WifiOff, CloudOff, Shield, BarChart3 } from "lucide-react";
 import { useEffect, useState } from "react";
 import { formatHeaderDate } from "@/lib/visitor-store";
+import { useActiveGuard } from "@/lib/guard-store";
 
 export function AppLayout({
   children,
@@ -13,11 +14,12 @@ export function AppLayout({
   const location = useLocation();
   const path = location.pathname;
   const today = formatHeaderDate();
+  const { guard } = useActiveGuard();
 
-  const [online, setOnline] = useState(
-    typeof navigator !== "undefined" ? navigator.onLine : true
-  );
+  // Default to true on first render to match SSR; update on mount.
+  const [online, setOnline] = useState(true);
   useEffect(() => {
+    setOnline(navigator.onLine);
     const on = () => setOnline(true);
     const off = () => setOnline(false);
     window.addEventListener("online", on);
@@ -36,6 +38,13 @@ export function AppLayout({
         </Link>
         <div className="flex items-center gap-3">
           <span className="text-[12px] opacity-90">{today}</span>
+          <Link
+            to="/guards"
+            className="text-[11px] font-medium px-2 h-6 inline-flex items-center rounded-full bg-white/15"
+            title={guard ? `Signed in as ${guard.name}` : "Sign in"}
+          >
+            {guard ? guard.name.split(" ")[0] : "Sign in"}
+          </Link>
           <span
             title={online ? "Online" : "Offline — saving locally"}
             className="flex items-center gap-1 text-[11px] opacity-95"
@@ -59,12 +68,14 @@ export function AppLayout({
       </footer>
 
       <nav
-        className="fixed bottom-0 left-0 right-0 z-50 grid grid-cols-3 bg-card"
+        className="fixed bottom-0 left-0 right-0 z-50 grid grid-cols-5 bg-card"
         style={{ borderTop: "1px solid var(--color-border)", height: 60 }}
       >
         <NavTab to="/" active={path === "/"} icon={<Home size={20} strokeWidth={2} />} label="Home" />
         <NavTab to="/check-in" active={path.startsWith("/check-in")} icon={<ClipboardList size={20} strokeWidth={2} />} label="Check In" />
         <NavTab to="/visitors" active={path.startsWith("/visitors")} icon={<Users size={20} strokeWidth={2} />} label="Visitors" />
+        <NavTab to="/report" active={path.startsWith("/report")} icon={<BarChart3 size={20} strokeWidth={2} />} label="Report" />
+        <NavTab to="/guards" active={path.startsWith("/guards")} icon={<Shield size={20} strokeWidth={2} />} label="Guards" />
       </nav>
     </div>
   );
@@ -76,7 +87,7 @@ function NavTab({
   icon,
   label,
 }: {
-  to: "/" | "/check-in" | "/visitors";
+  to: "/" | "/check-in" | "/visitors" | "/report" | "/guards";
   active: boolean;
   icon: React.ReactNode;
   label: string;
