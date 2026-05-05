@@ -121,3 +121,31 @@ function Tip({
     </div>
   );
 }
+
+function ActionLink({
+  to,
+  icon,
+  label,
+  hint,
+}: {
+  to: "/visitors" | "/report" | "/guards";
+  icon: React.ReactNode;
+  label: string;
+  hint: string;
+}) {
+  return (
+    <Link
+      to={to}
+      className="flex items-center gap-3 w-full h-[56px] rounded-xl bg-card border border-[var(--color-border)] text-foreground px-4 active:bg-[var(--color-surface-alt)] transition-colors"
+    >
+      <span className="w-9 h-9 rounded-lg bg-[var(--color-surface-alt)] text-primary flex items-center justify-center shrink-0">
+        {icon}
+      </span>
+      <span className="flex-1 min-w-0 text-left">
+        <span className="block text-[14.5px] font-medium leading-tight">{label}</span>
+        <span className="block text-[11.5px] text-muted-foreground mt-0.5">{hint}</span>
+      </span>
+      <ChevronRight size={18} className="text-muted-foreground shrink-0" />
+    </Link>
+  );
+}
