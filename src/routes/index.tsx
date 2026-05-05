@@ -1,6 +1,6 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useMemo } from "react";
-import { ClipboardList, Users, ShieldCheck, Wifi, BarChart3, Shield } from "lucide-react";
+import { ClipboardList, Users, ShieldCheck, Wifi, BarChart3, Shield, ChevronRight } from "lucide-react";
 import { AppLayout } from "@/components/AppLayout";
 import { useVisitorRecords, isToday } from "@/lib/visitor-store";
 
@@ -52,31 +52,13 @@ function HomePage() {
       </section>
 
       <section className="px-4 mt-5 grid gap-3">
-        <Link to="/check-in" className="btn-primary">
+        <Link to="/check-in" className="btn-primary active:opacity-80">
           <ClipboardList size={18} className="mr-2" />
           Check in a visitor
         </Link>
-        <Link
-          to="/visitors"
-          className="inline-flex items-center justify-center w-full h-[52px] rounded-xl bg-card border border-[var(--color-border)] text-foreground text-[15px] font-medium"
-        >
-          <Users size={18} className="mr-2" />
-          View visitors log
-        </Link>
-        <Link
-          to="/report"
-          className="inline-flex items-center justify-center w-full h-[52px] rounded-xl bg-card border border-[var(--color-border)] text-foreground text-[15px] font-medium"
-        >
-          <BarChart3 size={18} className="mr-2" />
-          Monthly report
-        </Link>
-        <Link
-          to="/guards"
-          className="inline-flex items-center justify-center w-full h-[52px] rounded-xl bg-card border border-[var(--color-border)] text-foreground text-[15px] font-medium"
-        >
-          <Shield size={18} className="mr-2" />
-          Manage guards
-        </Link>
+        <ActionLink to="/visitors" icon={<Users size={18} />} label="View visitors log" hint={`${insideCount} inside now`} />
+        <ActionLink to="/report" icon={<BarChart3 size={18} />} label="Monthly report" hint="Daily breakdown & CSV" />
+        <ActionLink to="/guards" icon={<Shield size={18} />} label="Manage guards" hint="Add or switch guard" />
       </section>
 
       <section className="px-4 mt-7">
