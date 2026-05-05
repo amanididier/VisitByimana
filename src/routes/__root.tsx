@@ -1,5 +1,6 @@
 import { Outlet, Link, createRootRoute, HeadContent, Scripts } from "@tanstack/react-router";
 import { Toaster } from "sonner";
+import { PWASetup } from "@/components/PWASetup";
 
 import appCss from "../styles.css?url";
 
@@ -81,6 +82,7 @@ function RootComponent() {
   return (
     <>
       <Outlet />
+      <PWASetup />
       <Toaster position="bottom-center" />
     </>
   );
