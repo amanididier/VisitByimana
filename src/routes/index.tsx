@@ -3,6 +3,7 @@ import { useMemo } from "react";
 import { ClipboardList, Users, ShieldCheck, Wifi, BarChart3, Shield, ChevronRight } from "lucide-react";
 import { AppLayout } from "@/components/AppLayout";
 import { useVisitorRecords, isToday } from "@/lib/visitor-store";
+import { useI18n } from "@/lib/i18n";
 
 export const Route = createFileRoute("/")({
   head: () => ({
@@ -25,6 +26,7 @@ export const Route = createFileRoute("/")({
 
 function HomePage() {
   const { records, pendingCount } = useVisitorRecords();
+  const { t } = useI18n();
   const insideCount = useMemo(
     () => records.filter((r) => r.status === "inside").length,
     [records]
@@ -38,43 +40,42 @@ function HomePage() {
     <AppLayout pendingCount={pendingCount}>
       <section className="px-4 pt-6 pb-2">
         <h1 className="text-[26px] leading-tight font-semibold text-foreground text-balance">
-          Welcome to the gate, guardian.
+          {t("welcome")}
         </h1>
         <p className="mt-2 text-[14px] text-muted-foreground">
-          Ecole des Sciences Byimana — quick visitor check-in that works online
-          and offline.
+          {t("homeSub")}
         </p>
       </section>
 
       <section className="px-4 mt-4 grid grid-cols-2 gap-3">
-        <Stat label="Currently inside" value={insideCount} />
-        <Stat label="Today" value={todayCount} />
+        <Stat label={t("currentlyInside")} value={insideCount} />
+        <Stat label={t("today")} value={todayCount} />
       </section>
 
       <section className="px-4 mt-5 grid gap-3">
         <Link to="/check-in" className="btn-primary active:opacity-80">
           <ClipboardList size={18} className="mr-2" />
-          Check in a visitor
+          {t("checkInVisitor")}
         </Link>
-        <ActionLink to="/visitors" icon={<Users size={18} />} label="View visitors log" hint={`${insideCount} inside now`} />
-        <ActionLink to="/report" icon={<BarChart3 size={18} />} label="Monthly report" hint="Daily breakdown & CSV" />
-        <ActionLink to="/guards" icon={<Shield size={18} />} label="Manage guards" hint="Add or switch guard" />
+        <ActionLink to="/visitors" icon={<Users size={18} />} label={t("viewVisitorsLog")} hint={t("insideNow", insideCount)} />
+        <ActionLink to="/report" icon={<BarChart3 size={18} />} label={t("monthlyReport")} hint={t("monthlyReportHint")} />
+        <ActionLink to="/guards" icon={<Shield size={18} />} label={t("manageGuards")} hint={t("manageGuardsHint")} />
       </section>
 
       <section className="px-4 mt-7">
         <h2 className="text-[12px] font-semibold uppercase tracking-wider text-muted-foreground mb-3">
-          How it works
+          {t("howItWorks")}
         </h2>
         <div className="space-y-3">
           <Tip
             icon={<Wifi size={16} />}
-            title="Online & offline"
-            body="Check-ins save instantly. If the network drops, they're stored locally and sync when you're back online."
+            title={t("tipOnlineTitle")}
+            body={t("tipOnlineBody")}
           />
           <Tip
             icon={<ShieldCheck size={16} />}
-            title="Shared across devices"
-            body="The visitor log is shared in real time between every guard's phone and the office PC."
+            title={t("tipSharedTitle")}
+            body={t("tipSharedBody")}
           />
         </div>
       </section>
