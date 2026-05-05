@@ -154,11 +154,13 @@ const dict = {
 type Dict = typeof dict.en;
 export type TKey = keyof Dict;
 
+type TFn = (key: TKey, ...args: any[]) => string;
+
 const Ctx = createContext<{
   lang: Lang;
   setLang: (l: Lang) => void;
-  t: <K extends TKey>(key: K, ...args: Dict[K] extends (...a: any[]) => any ? Parameters<Dict[K]> : []) => string;
-}>({ lang: "en", setLang: () => {}, t: (k) => k as string });
+  t: TFn;
+}>({ lang: "en", setLang: () => {}, t: ((k: TKey) => k as string) as TFn });
 
 export function I18nProvider({ children }: { children: React.ReactNode }) {
   const [lang, setLangState] = useState<Lang>("en");
