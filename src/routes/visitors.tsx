@@ -7,6 +7,7 @@ import {
   isToday,
   type VisitorRecord,
 } from "@/lib/visitor-store";
+import { useI18n, tPurpose } from "@/lib/i18n";
 
 export const Route = createFileRoute("/visitors")({
   head: () => ({
@@ -24,6 +25,7 @@ export const Route = createFileRoute("/visitors")({
 
 function VisitorsPage() {
   const { records, hydrated, markLeft, pendingCount } = useVisitorRecords();
+  const { t } = useI18n();
 
   const insideCount = useMemo(
     () => records.filter((r) => r.status === "inside").length,
@@ -49,8 +51,8 @@ function VisitorsPage() {
       <div className="px-4 py-4">
         {/* Stat pills */}
         <div className="grid grid-cols-2 gap-3">
-          <StatPill label="Inside" value={insideCount} />
-          <StatPill label="Today" value={todayCount} />
+          <StatPill label={t("inside")} value={insideCount} />
+          <StatPill label={t("today")} value={todayCount} />
         </div>
 
         {/* List */}
@@ -60,7 +62,7 @@ function VisitorsPage() {
               className="text-center py-12"
               style={{ color: "#6B7280", fontSize: 14 }}
             >
-              No visitors logged today.
+              {t("noVisitorsToday")}
             </p>
           ) : (
             sorted.map((r) => (
@@ -117,6 +119,7 @@ function VisitorCard({
   record: VisitorRecord;
   onLeave: () => void;
 }) {
+  const { t } = useI18n();
   const isInside = record.status === "inside";
   return (
     <div
@@ -139,8 +142,8 @@ function VisitorCard({
             className="truncate mt-1"
             style={{ fontSize: 11, color: "#6B7280" }}
           >
-            {formatTime(record.enteredAt)} · {record.purpose}
-            {record.guardName ? ` · by ${record.guardName}` : ""}
+            {formatTime(record.enteredAt)} · {tPurpose(t, record.purpose)}
+            {record.guardName ? ` · ${t("by")} ${record.guardName}` : ""}
           </div>
         </div>
         <Badge inside={isInside} />
@@ -148,12 +151,12 @@ function VisitorCard({
 
       {isInside ? (
         <button onClick={onLeave} className="btn-leave mt-3">
-          Mark as left
+          {t("markAsLeft")}
         </button>
       ) : (
         record.leftAt && (
           <p style={{ fontSize: 11, color: "#6B7280", marginTop: 10 }}>
-            Left at {formatTime(record.leftAt)}
+            {t("leftAt")} {formatTime(record.leftAt)}
           </p>
         )
       )}
@@ -162,6 +165,7 @@ function VisitorCard({
 }
 
 function Badge({ inside }: { inside: boolean }) {
+  const { t } = useI18n();
   if (inside) {
     return (
       <span
@@ -175,7 +179,7 @@ function Badge({ inside }: { inside: boolean }) {
           whiteSpace: "nowrap",
         }}
       >
-        Inside
+        {t("inside")}
       </span>
     );
   }
@@ -191,7 +195,7 @@ function Badge({ inside }: { inside: boolean }) {
         whiteSpace: "nowrap",
       }}
     >
-      Left
+      {t("left")}
     </span>
   );
 }
