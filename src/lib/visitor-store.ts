@@ -19,6 +19,7 @@ export interface VisitorRecord {
   personName: string;
   classRole: string;
   purpose: VisitorPurpose;
+  deliveredItem: string;
   enteredAt: string;
   leftAt: string | null;
   status: "inside" | "left";
@@ -36,6 +37,7 @@ type DbRow = {
   person_name: string | null;
   class_role: string | null;
   purpose: string;
+  delivered_item: string | null;
   entered_at: string;
   left_at: string | null;
   status: string;
@@ -61,6 +63,7 @@ function rowToRecord(r: DbRow): VisitorRecord {
     personName: r.person_name ?? "",
     classRole: r.class_role ?? "",
     purpose: (r.purpose as VisitorPurpose) ?? "Parent visit",
+    deliveredItem: r.delivered_item ?? "",
     enteredAt: r.entered_at,
     leftAt: r.left_at,
     status: r.status === "left" ? "left" : "inside",
