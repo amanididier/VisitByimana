@@ -224,6 +224,18 @@ function CheckInPage() {
           </select>
         </Field>
 
+        {form.purpose === "Delivery" && (
+          <Field label={t("deliveredItemLabel")}>
+            <input
+              type="text"
+              placeholder={t("deliveredItemPh")}
+              value={form.deliveredItem}
+              onChange={(e) => update("deliveredItem", e.target.value)}
+              className="field-input"
+            />
+          </Field>
+        )}
+
         <button type="submit" disabled={submitting} className="btn-primary mt-2">
           {submitting ? t("saving") : t("saveAndCheckIn")}
         </button>
