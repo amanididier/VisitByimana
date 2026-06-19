@@ -43,6 +43,7 @@ interface FormState {
   personName: string;
   classRole: string;
   purpose: VisitorPurpose;
+  deliveredItem: string;
 }
 
 const empty: FormState = {
@@ -53,6 +54,7 @@ const empty: FormState = {
   personName: "",
   classRole: "",
   purpose: "Parent visit",
+  deliveredItem: "",
 };
 
 function CheckInPage() {
@@ -79,6 +81,10 @@ function CheckInPage() {
       setError(t("fullNameRequired"));
       return;
     }
+    if (form.purpose === "Delivery" && !form.deliveredItem.trim()) {
+      setError(t("deliveredItemRequired"));
+      return;
+    }
     setError(undefined);
     setSubmitting(true);
     const wasOnline = typeof navigator !== "undefined" ? navigator.onLine : true;
@@ -91,6 +97,8 @@ function CheckInPage() {
       personName: form.personName.trim(),
       classRole: form.classRole.trim(),
       purpose: form.purpose,
+      deliveredItem:
+        form.purpose === "Delivery" ? form.deliveredItem.trim() : "",
     });
     setSubmitting(false);
     toast.success(wasOnline ? t("visitorSavedOnline") : t("visitorSavedOffline"));
