@@ -17,6 +17,7 @@ export type Database = {
       guards: {
         Row: {
           created_at: string
+          email: string | null
           id: string
           name: string
           phone: string | null
@@ -24,6 +25,7 @@ export type Database = {
         }
         Insert: {
           created_at?: string
+          email?: string | null
           id?: string
           name: string
           phone?: string | null
@@ -31,6 +33,7 @@ export type Database = {
         }
         Update: {
           created_at?: string
+          email?: string | null
           id?: string
           name?: string
           phone?: string | null
@@ -42,6 +45,7 @@ export type Database = {
         Row: {
           class_role: string | null
           created_at: string
+          delivered_item: string | null
           entered_at: string
           full_name: string
           guard_id: string | null
@@ -58,6 +62,7 @@ export type Database = {
         Insert: {
           class_role?: string | null
           created_at?: string
+          delivered_item?: string | null
           entered_at?: string
           full_name: string
           guard_id?: string | null
@@ -74,6 +79,7 @@ export type Database = {
         Update: {
           class_role?: string | null
           created_at?: string
+          delivered_item?: string | null
           entered_at?: string
           full_name?: string
           guard_id?: string | null
