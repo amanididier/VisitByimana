@@ -35,7 +35,7 @@ function dayLabel(iso: string) {
 function downloadCSV(rows: VisitorRecord[], filename: string) {
   const header = [
     "Date", "Time in", "Time out", "Visitor", "ID", "Phone",
-    "Visiting", "Person", "Class/Role", "Purpose", "Status", "Guard",
+    "Visiting", "Person", "Class/Role", "Purpose", "Delivered Item", "Status", "Guard",
   ];
   const escape = (v: string) => `"${(v ?? "").replace(/"/g, '""')}"`;
   const lines = [header.join(",")];
@@ -46,7 +46,7 @@ function downloadCSV(rows: VisitorRecord[], filename: string) {
       d.toLocaleTimeString(),
       r.leftAt ? new Date(r.leftAt).toLocaleTimeString() : "",
       r.fullName, r.idNumber, r.phone, r.visitingType,
-      r.personName, r.classRole, r.purpose, r.status,
+      r.personName, r.classRole, r.purpose, r.deliveredItem ?? "", r.status,
       r.guardName ?? "",
     ].map(escape).join(","));
   }
@@ -195,6 +195,11 @@ function ReportPage() {
                         <div className="text-[11.5px] text-muted-foreground mt-0.5">
                           {r.purpose}{r.guardName ? ` · by ${r.guardName}` : ""}
                         </div>
+                        {r.purpose === "Delivery" && r.deliveredItem && (
+                          <div className="text-[11.5px] mt-0.5" style={{ color: "#1A3A2A" }}>
+                            📦 {r.deliveredItem}
+                          </div>
+                        )}
                       </div>
                     ))}
                   </div>
