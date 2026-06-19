@@ -28,6 +28,7 @@ function GuardsPage() {
   const [name, setName] = useState("");
   const [pin, setPin] = useState("");
   const [phone, setPhone] = useState("");
+  const [email, setEmail] = useState("");
   const [busy, setBusy] = useState(false);
 
   const onSubmit = async (e: React.FormEvent) => {
@@ -41,10 +42,10 @@ function GuardsPage() {
       const g =
         mode === "login"
           ? await loginGuard(name, pin)
-          : await registerGuard(name, pin, phone);
+          : await registerGuard(name, pin, phone, email);
       setActiveGuard(g);
       toast.success(`Welcome, ${g.name}`);
-      setName(""); setPin(""); setPhone("");
+      setName(""); setPin(""); setPhone(""); setEmail("");
       refresh();
     } catch (err: any) {
       toast.error(err?.message || "Could not sign in");
@@ -116,6 +117,19 @@ function GuardsPage() {
                     inputMode="tel"
                     value={phone}
                     onChange={(e) => setPhone(e.target.value)}
+                  />
+                </div>
+              )}
+              {mode === "register" && (
+                <div>
+                  <label className="field-label">Email (optional)</label>
+                  <input
+                    className="field-input"
+                    type="email"
+                    inputMode="email"
+                    placeholder="name@example.com"
+                    value={email}
+                    onChange={(e) => setEmail(e.target.value)}
                   />
                 </div>
               )}

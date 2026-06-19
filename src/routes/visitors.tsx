@@ -145,6 +145,14 @@ function VisitorCard({
             {formatTime(record.enteredAt)} · {tPurpose(t, record.purpose)}
             {record.guardName ? ` · ${t("by")} ${record.guardName}` : ""}
           </div>
+          {record.purpose === "Delivery" && record.deliveredItem && (
+            <div
+              className="truncate mt-1"
+              style={{ fontSize: 12, color: "#1A3A2A", fontWeight: 500 }}
+            >
+              📦 {t("delivered")}: {record.deliveredItem}
+            </div>
+          )}
         </div>
         <Badge inside={isInside} />
       </div>

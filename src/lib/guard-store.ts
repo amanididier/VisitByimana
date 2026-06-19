@@ -5,6 +5,7 @@ export interface Guard {
   id: string;
   name: string;
   phone: string | null;
+  email?: string | null;
 }
 
 const ACTIVE_KEY = "visit-byimana:active-guard:v1";
@@ -53,7 +54,7 @@ export function useGuards() {
   const refresh = useCallback(async () => {
     const { data } = await supabase
       .from("guards")
-      .select("id, name, phone")
+      .select("id, name, phone, email")
       .order("name");
     if (data) setGuards(data as Guard[]);
     setLoading(false);
@@ -66,24 +67,48 @@ export function useGuards() {
   return { guards, loading, refresh };
 }
 
-export async function registerGuard(name: string, pin: string, phone?: string) {
+export async function registerGuard(
+  name: string,
+  pin: string,
+  phone?: string,
+  email?: string,
+) {
   const { data, error } = await supabase
     .from("guards")
-    .insert({ name: name.trim(), pin, phone: phone?.trim() || null })
-    .select("id, name, phone")
+    .insert({
+      name: name.trim(),
+      pin,
+      phone: phone?.trim() || null,
+      email: email?.trim() || null,
+    })
+    .select("id, name, phone, email")
     .single();
   if (error) throw error;
+  // Fire-and-forget email notification (server function).
+  try {
+    const { notifyNewGuard } = await import("./notify-guard.functions");
+    notifyNewGuard({
+      data: {
+        name: data.name,
+        email: data.email ?? "",
+        phone: data.phone ?? "",
+        registeredAt: new Date().toISOString(),
+      },
+    }).catch((e) => console.warn("notifyNewGuard failed:", e));
+  } catch (e) {
+    console.warn("notifyNewGuard import failed:", e);
+  }
   return data as Guard;
 }
 
 export async function loginGuard(name: string, pin: string): Promise<Guard> {
   const { data, error } = await supabase
     .from("guards")
-    .select("id, name, phone, pin")
+    .select("id, name, phone, email, pin")
     .ilike("name", name.trim())
     .maybeSingle();
   if (error) throw error;
   if (!data) throw new Error("Guard not found");
   if ((data as any).pin !== pin) throw new Error("Wrong PIN");
-  return { id: data.id, name: data.name, phone: data.phone };
+  return { id: data.id, name: data.name, phone: data.phone, email: (data as any).email ?? null };
 }

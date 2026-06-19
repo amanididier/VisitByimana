@@ -19,6 +19,7 @@ export interface VisitorRecord {
   personName: string;
   classRole: string;
   purpose: VisitorPurpose;
+  deliveredItem: string;
   enteredAt: string;
   leftAt: string | null;
   status: "inside" | "left";
@@ -36,6 +37,7 @@ type DbRow = {
   person_name: string | null;
   class_role: string | null;
   purpose: string;
+  delivered_item: string | null;
   entered_at: string;
   left_at: string | null;
   status: string;
@@ -61,6 +63,7 @@ function rowToRecord(r: DbRow): VisitorRecord {
     personName: r.person_name ?? "",
     classRole: r.class_role ?? "",
     purpose: (r.purpose as VisitorPurpose) ?? "Parent visit",
+    deliveredItem: r.delivered_item ?? "",
     enteredAt: r.entered_at,
     leftAt: r.left_at,
     status: r.status === "left" ? "left" : "inside",
@@ -135,6 +138,7 @@ async function flushQueue(): Promise<number> {
             person_name: r.personName || null,
             class_role: r.classRole || null,
             purpose: r.purpose,
+            delivered_item: r.deliveredItem || null,
             entered_at: r.enteredAt,
             status: r.status,
             left_at: r.leftAt,
@@ -291,6 +295,7 @@ export function useVisitorRecords() {
               person_name: optimistic.personName || null,
               class_role: optimistic.classRole || null,
               purpose: optimistic.purpose,
+              delivered_item: optimistic.deliveredItem || null,
               entered_at: optimistic.enteredAt,
               status: "inside",
               guard_id: optimistic.guardId ?? null,
