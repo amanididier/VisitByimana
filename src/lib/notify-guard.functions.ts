@@ -19,7 +19,7 @@ export const notifyNewGuard = createServerFn({ method: "POST" })
   .handler(async ({ data }) => {
     const LOVABLE_API_KEY = process.env.LOVABLE_API_KEY;
     const RESEND_API_KEY = process.env.RESEND_API_KEY;
-    const TO = "ishimweamanid@gmail.com";
+    const TO = "escbyimana21@gmail.com";
 
     const when = new Date(data.registeredAt).toLocaleString("en-GB", {
       timeZone: "Africa/Kigali",
