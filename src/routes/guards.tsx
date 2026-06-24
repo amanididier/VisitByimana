@@ -11,6 +11,15 @@ import {
   setActiveGuard,
 } from "@/lib/guard-store";
 
+function formatRwPhone(input: string): string {
+  const digits = input.replace(/\D/g, "");
+  const prefix = digits.slice(0, 3);
+  if (["078", "072", "073", "079"].includes(prefix)) {
+    return digits.slice(0, 10);
+  }
+  return digits;
+}
+
 export const Route = createFileRoute("/guards")({
   head: () => ({
     meta: [
@@ -115,8 +124,9 @@ function GuardsPage() {
                   <input
                     className="field-input"
                     inputMode="tel"
+                    maxLength={10}
                     value={phone}
-                    onChange={(e) => setPhone(e.target.value)}
+                    onChange={(e) => setPhone(formatRwPhone(e.target.value))}
                   />
                 </div>
               )}
