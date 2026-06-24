@@ -11,6 +11,15 @@ import {
 import { useActiveGuard } from "@/lib/guard-store";
 import { useI18n, tType, tPurpose } from "@/lib/i18n";
 
+function formatRwPhone(input: string): string {
+  const digits = input.replace(/\D/g, "");
+  const prefix = digits.slice(0, 3);
+  if (["078", "072", "073", "079"].includes(prefix)) {
+    return digits.slice(0, 10);
+  }
+  return digits;
+}
+
 export const Route = createFileRoute("/check-in")({
   head: () => ({
     meta: [
@@ -175,7 +184,8 @@ function CheckInPage() {
             inputMode="tel"
             placeholder={t("phonePh")}
             value={form.phone}
-            onChange={(e) => update("phone", e.target.value)}
+            onChange={(e) => update("phone", formatRwPhone(e.target.value))}
+            maxLength={10}
             className="field-input"
           />
         </Field>
