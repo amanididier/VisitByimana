@@ -23,6 +23,15 @@ export const Route = createFileRoute("/visitors")({
   component: VisitorsPage,
 });
 
+function formatDate(iso: string) {
+  return new Date(iso).toLocaleDateString(undefined, {
+    weekday: "long",
+    day: "numeric",
+    month: "long",
+    year: "numeric",
+  });
+}
+
 function VisitorsPage() {
   const { records, hydrated, markLeft, pendingCount } = useVisitorRecords();
   const { t } = useI18n();
@@ -142,7 +151,7 @@ function VisitorCard({
             className="truncate mt-1"
             style={{ fontSize: 11, color: "#6B7280" }}
           >
-            {formatTime(record.enteredAt)} · {tPurpose(t, record.purpose)}
+            {formatTime(record.enteredAt)} · {formatDate(record.enteredAt)} · {tPurpose(t, record.purpose)}
             {record.guardName ? ` · ${t("by")} ${record.guardName}` : ""}
           </div>
           {record.purpose === "Delivery" && record.deliveredItem && (
@@ -164,7 +173,7 @@ function VisitorCard({
       ) : (
         record.leftAt && (
           <p style={{ fontSize: 11, color: "#6B7280", marginTop: 10 }}>
-            {t("leftAt")} {formatTime(record.leftAt)}
+            {t("leftAt")} {formatTime(record.leftAt)} · {formatDate(record.leftAt)}
           </p>
         )
       )}
